@@ -1,92 +1,97 @@
-# ImmoVision 360 - Livrable Phase 2 : Pipeline ETL & Enrichissement IA
+# ImmoVision 360 - Diagnostic Airbnb quartier Elysee
 
-Ce dépôt contient l'infrastructure logicielle permettant de transformer un **Data Lake** brut (Zone Bronze) en un **Data Warehouse** structuré et enrichi (Zone Silver) pour le quartier de l'Élysée à Paris.
+Ce depot documente le fil rouge ImmoVision 360 : Data Lake, ETL, Data Warehouse PostgreSQL, puis analyse exploratoire pour produire un diagnostic lisible par la Mairie de Paris.
 
-## 🚀 Vision du Projet
-L'objectif est de passer de données CSV "muettes" (70+ colonnes) à une base de données **PostgreSQL** "intelligente". Grâce à l'utilisation de l'IA (modèles de Vision et NLP), nous extrayons des indicateurs stratégiques sur la standardisation des logements et l'impact social des locations courte durée.
+## Livrables principaux
 
----
+- [EDA_FEUILLE_DE_ROUTE.md](EDA_FEUILLE_DE_ROUTE.md) : Bloc A, cadrage metier, variables proxy et graphiques prevus.
+- [EDA.ipynb](EDA.ipynb) : Blocs B et C, connexion PostgreSQL, description univariee et croisements argumentes.
+- [rapport_final_Mairie.md](rapport_final_Mairie.md) : version Markdown du rapport de synthese.
+- [rapport_final_Mairie.pdf](rapport_final_Mairie.pdf) : rapport PDF pour la Mairie.
 
-## 🏗️ Architecture du Pipeline (Zone Silver)
+## Structure du projet
 
-Le pipeline est découpé en trois modules autonomes et idempotents :
-
-### 1. Extraction Stratégique (`04_extract.py`)
-- **Rôle :** Filtrage du "bruit". On ne conserve que les variables à haut signal.
-- **Scope :** Quartier "Élysée" exclusivement.
-- **Variables clés :** `price`, `availability_365`, `host_listings_count`, etc.
-- [Détails de la stratégie d'extraction](README_EXTRACT.md)
-
-### 2. Nettoyage & Feature Engineering IA (`05_transform.py`)
-- **Nettoyage :** Normalisation des taux de réponse, gestion des types de données et imputation des valeurs manquantes (NaN).
-- **IA Multimodale :** 
-    - **Vision :** Détection du score de standardisation ("Airbnb-style").
-    - **NLP :** Analyse des nuisances de voisinage via les commentaires.
-- [Détails des transformations et prompts IA](README_TRANSFORM.md)
-
-### 3. Chargement Relationnel (`06_load.py`)
-- **Technologie :** SQLAlchemy + Psycopg2.
-- **Cible :** Table PostgreSQL `elysee_listings_silver`.
-- **Propriété :** Idempotent (peut être relancé sans doublons grâce au mode `replace`).
-- [Documentation du Data Warehouse](README_LOAD.md)
-
----
-
-## 📂 Structure du Dépôt
 ```text
 .
+├── data/
+│   ├── raw/                       # Donnees brutes locales, non versionnees
+│   └── processed/                 # Donnees intermediaires locales, non versionnees
+├── DataWarehouse/
+│   ├── postgres/elysee_tabular.csv
+│   └── sql/postgres/
+│       ├── CMD.txt
+│       └── import_elysee_tabular.sql
 ├── scripts/
-│   ├── 01_ingestion_images.py   # Phase 1 : Ingestion Images
-│   ├── 02_ingestion_texts.py    # Phase 1 : Ingestion Textes
-│   ├── 03_sanity_check.py       # Phase 1 : Audit de complétude
-│   ├── 04_extract.py            # Phase 2 : Filtrage métier
-│   ├── 05_transform.py          # Phase 2 : Nettoyage & IA
-│   └── 06_load.py               # Phase 2 : Injection PostgreSQL
-├── README_EXTRACT.md            # Justification des features
-├── README_DATAPROFILING.md      # Audit de santé des données
-├── README_TRANSFORM.md          # Logique d'enrichissement IA
-├── README_LOAD.md               # Guide d'intégration BDD
-├── README_DATALAKE.md           # Vue d'ensemble Bronze/Silver
-└── README.md                    # Ce fichier (Guide Principal)
+│   ├── 01_ingestion_images.py
+│   ├── 02_ingestion_texts.py
+│   ├── 03_sanity_check.py
+│   ├── 04_extract.py
+│   ├── 05_transform.py
+│   └── 06_load.py
+├── EDA.ipynb
+├── EDA_FEUILLE_DE_ROUTE.md
+├── rapport_final_Mairie.md
+├── rapport_final_Mairie.pdf
+├── README_DATALAKE.md
+├── README_EXTRACT.md
+├── README_TRANSFORM.md
+├── README_DATAPROFILING.md
+├── README_LOAD.md
+├── .env.example
+├── .gitignore
+└── README.md
 ```
 
----
+## Pre-requis
 
-## 🛠️ Installation & Utilisation
+- Python 3.10+
+- PostgreSQL installe et demarre
+- `psql` accessible dans le terminal ou executable via son chemin complet
+- Bibliotheques Python : `pandas`, `matplotlib`, `seaborn`, `sqlalchemy`, `psycopg2`, `python-dotenv`
 
-### Prérequis
-- Python 3.x
-- Un serveur **PostgreSQL** local ou distant.
-- Une clé API **Google AI Studio** (Gemini).
+## Configuration locale
 
-### Setup
-1. **Clonage :**
-   ```bash
-   git clone https://github.com/tahaelafdel/-Livrable_2_ETL.git
-   cd -Livrable_2_ETL
-   ```
-2. **Dépendances :**
-   ```bash
-   pip install pandas Pillow requests google-generativeai sqlalchemy psycopg2-binary python-dotenv
-   ```
-3. **Configuration :** Créez un fichier `.env` à la racine :
-   ```env
-   GEMINI_API_KEY=votre_cle
-   DB_USER=votre_user
-   DB_PASSWORD=votre_pass
-   DB_HOST=localhost
-   DB_PORT=5432
-   DB_NAME=immovision_db
-   ```
+Creer un fichier `.env` a partir de `.env.example` :
 
-### Exécution du pipeline
-```bash
-python scripts/04_extract.py
-python scripts/05_transform.py
-python scripts/06_load.py
+```env
+DB_USER=postgres
+DB_PASSWORD=change_me
+DB_HOST=localhost
+DB_PORT=5432
+DB_NAME=immovision
 ```
 
----
+Le fichier `.env` contient des secrets locaux et ne doit pas etre pousse sur GitHub.
 
-## 📊 État de santé des données (Zone Bronze)
-L'audit de santé réalisé lors de la transformation a révélé que la colonne `price` du jeu de données source était vide. L'analyse économique de la Phase 2 se concentre donc sur la **disponibilité** et la **concentration de propriétés** par hôte (jusqu'à 816 annonces pour un seul hôte, signe d'une gestion industrielle massive).
+## Import du Data Warehouse
+
+Creer la base une seule fois si elle n'existe pas :
+
+```sql
+CREATE DATABASE immovision;
+```
+
+Depuis `DataWarehouse/`, lancer l'import :
+
+```powershell
+cd sql/postgres
+psql -U postgres -d immovision -f import_elysee_tabular.sql
+```
+
+Verification :
+
+```powershell
+psql -U postgres -d immovision -c "SELECT COUNT(*) FROM elysee_tabular;"
+```
+
+Resultat attendu : `2625` lignes.
+
+## Parcours EDA
+
+Le notebook [EDA.ipynb](EDA.ipynb) charge `elysee_tabular`, remplace les valeurs manquantes par `-1`, decrit chaque variable utile puis execute les croisements de la feuille de route.
+
+Les conclusions principales sont reprises dans [rapport_final_Mairie.pdf](rapport_final_Mairie.pdf), avec les limites : donnees declaratives Airbnb, scores proxy, valeurs `-1`, absence de prix et absence de preuve causale.
+
+## GitHub
+
+Le depot doit contenir le code, les README, le notebook EDA, la feuille de route et le rapport PDF. Les donnees lourdes du Data Lake local et le fichier `.env` sont exclus par `.gitignore`.

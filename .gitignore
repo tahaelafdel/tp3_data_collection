@@ -1,0 +1,33 @@
+# Secrets and local configuration
+.env
+*.pem
+*.key
+
+# Python environments and caches
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Local data lake contents
+data/raw/
+data/processed/*.csv
+data/processed/*.parquet
+data/processed/*.json
+
+# Large raw project assets
+data/**/images/
+data/**/texts/
+
+# Local OS/editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Temporary working files
+i.txt
+o.txt
+phase_2_instructions.txt
